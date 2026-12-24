@@ -5,6 +5,7 @@
 - **Hazırlayanlar:** Meryem Aksüngü · Efkar Özlük
 - **Ders:** Veri Tabanı Yönetim Sistemleri II
 - **Teknolojiler:** Microsoft SQL Server (T-SQL), C# (.NET 9), ASP.NET Core Web API, HTML5 / CSS3 / JavaScript (3B Canvas Showroom)
+- **Canlı Web Önizleme (GitHub Pages):** [https://aksungumeryem.github.io/MobilyaVTYS/](https://aksungumeryem.github.io/MobilyaVTYS/) *(Tarayıcı üzerinden kurulumsuz çalışır; tam SQL Server sürümü için aşağıdaki adımları izleyin.)*
 
 ---
 
