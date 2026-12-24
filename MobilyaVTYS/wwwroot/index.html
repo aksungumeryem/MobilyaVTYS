@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobilya Atölye — Sipariş ve Üretim Yönetim Sistemi</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SOL MENU -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-icon">M</div>
+          <div>
+            <span class="brand-title">Mobilya Atölye</span>
+            <span class="brand-ver">v1.0</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-view="dashboard">
+            <div>
+              <strong>Ana Panel</strong>
+              <span class="nav-sub">Genel özet ve grafikler</span>
+            </div>
+          </button>
+          <button class="nav-btn" data-view="musteri-siparis">
+            <div>
+              <strong id="navLabelSiparis">Müşteriler &amp; Siparişler</strong>
+              <span id="navSubSiparis" class="nav-sub">Müşteri ve sipariş yönetimi</span>
+            </div>
+          </button>
+          <button class="nav-btn" data-view="siparis-detay">
+            <div>
+              <strong id="navLabelDetay">Özel Ölçü &amp; 3B Tasarım</strong>
+              <span id="navSubDetay" class="nav-sub">3B showroom ve fiyat teklifi</span>
+            </div>
+          </button>
+          <button class="nav-btn" data-view="urun-kategori">
+            <div>
+              <strong id="navLabelUrun">Ürünler &amp; Reçeteler</strong>
+              <span id="navSubUrun" class="nav-sub">Katalog ve malzeme reçetesi</span>
+            </div>
+          </button>
+          <button class="nav-btn" data-view="malzeme-fiyat">
+            <div>
+              <strong id="navLabelMalzeme">Malzeme &amp; Stok</strong>
+              <span id="navSubMalzeme" class="nav-sub">Depo stok ve fiyat geçmişi</span>
+            </div>
+          </button>
+          <button class="nav-btn" data-view="kesif">
+            <div>
+              <strong id="navLabelKesif">Keşif Randevuları</strong>
+              <span id="navSubKesif" class="nav-sub">Yerinde ölçü planlama</span>
+            </div>
+          </button>
+          <button class="nav-btn" data-view="raporlar">
+            <div>
+              <strong>Raporlar &amp; Analiz</strong>
+              <span class="nav-sub">Ciro, stok ve müşteri özeti</span>
+            </div>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <label class="role-label" for="roleSelect">Aktif Kullanıcı Rolü</label>
+        <select id="roleSelect" class="role-select">
+          <option value="Yönetici">Yönetici (Atölye Sahibi)</option>
+          <option value="Usta">Üretim Personeli (Usta)</option>
+          <option value="Müşteri">Müşteri</option>
+        </select>
+        <div id="customerAccountBox" style="display:none;margin-top:8px;">
+          <label class="role-label" for="activeCustomerSelect">Müşteri Hesabı</label>
+          <select id="activeCustomerSelect" class="role-select"></select>
+        </div>
+        <div id="roleHint" class="role-hint">Tam yetki: Onay, fiyat, iptal, stok ve raporlama.</div>
+      </div>
+    </aside>
+
+    <!-- ANA ICERIK -->
+    <div class="main-area">
+      <header class="topbar">
+        <div id="pageTitle" class="topbar-title">Genel Yönetim Paneli</div>
+        <div class="topbar-right">
+          <button id="btnKritikBadge" class="alert-pill" onclick="switchView('malzeme-fiyat')">
+            Kritik Stok: <span id="kritikCount">0</span>
+          </button>
+          <span id="roleBadgeTop" class="db-pill">Yönetici Görünümü</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. ANA PANEL / DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#fff7ed;color:#d97706;">👥</div>
+              <div>
+                <div class="kpi-title">Toplam Müşteri</div>
+                <div id="kpiMusteri" class="kpi-value">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#eff6ff;color:#2563eb;">📦</div>
+              <div>
+                <div class="kpi-title">Aktif Sipariş</div>
+                <div id="kpiAktif" class="kpi-value">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#fef3c7;color:#b45309;">🪑</div>
+              <div>
+                <div class="kpi-title">Toplam Ürün Modeli</div>
+                <div id="kpiUrun" class="kpi-value">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#ffedd5;color:#c2410c;">🪵</div>
+              <div>
+                <div class="kpi-title">Malzeme Stok Toplamı</div>
+                <div id="kpiStok" class="kpi-value">0</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:#dcfce7;color:#15803d;">₺</div>
+              <div>
+                <div class="kpi-title">Toplam Ciro</div>
+                <div id="kpiCiro" class="kpi-value">₺0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Aylık Sipariş Dağılımı (Kategori Bazlı)</span>
+              </div>
+              <div id="dashboardChart" class="chart-bars"></div>
+              <div id="chartLegend" class="chart-legend"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Son Sipariş Hareketleri</span>
+                <button class="btn btn-outline btn-sm" onclick="switchView('musteri-siparis')">Tümünü Gör</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Müşteri</th>
+                      <th>Tarih</th>
+                      <th>Tutar</th>
+                      <th>Durum</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashSonSiparisler"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Kritik Stok Uyarıları</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Malzeme</th>
+                    <th>Birim</th>
+                    <th>Mevcut Stok</th>
+                    <th>Kritik Eşik</th>
+                    <th>Eksik Miktar</th>
+                    <th>Uyarı</th>
+                  </tr>
+                </thead>
+                <tbody id="dashKritikTablo"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. MUSTERILER & SIPARISLER (CRUD) -->
+        <section id="view-musteri-siparis" class="view-section">
+          <div id="musteriSiparisGrid" class="grid-crud">
+            <div id="musteriSiparisLeftCol">
+              <div id="cardMusteriKayit" class="card">
+                <div class="card-header">
+                  <span id="musteriFormTitle" class="card-title">Yeni Müşteri Kaydı</span>
+                  <button class="btn btn-outline btn-sm" onclick="resetMusteriForm()">Temizle</button>
+                </div>
+                <input type="hidden" id="editMusteriId" />
+                <div class="form-group">
+                  <label>Ad Soyad / Firma</label>
+                  <input type="text" id="mAdSoyad" placeholder="Örn: Ali Kaya" />
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="text" id="mTelefon" placeholder="0532 000 0000" />
+                  </div>
+                  <div class="form-group">
+                    <label>Müşteri Tipi</label>
+                    <select id="mTipi">
+                      <option value="Bireysel">Bireysel</option>
+                      <option value="Kurumsal">Kurumsal</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>E-posta</label>
+                  <input type="email" id="mEmail" placeholder="ornek@mail.com" />
+                </div>
+                <div class="form-group">
+                  <label>Teslimat / Montaj Adresi</label>
+                  <input type="text" id="mAdres" placeholder="İlçe, İl" />
+                </div>
+                <button id="btnSaveMusteri" class="btn btn-primary" onclick="saveMusteri()">Müşteri Kaydet</button>
+              </div>
+
+              <div id="cardYeniSiparis" class="card">
+                <div class="card-header">
+                  <span class="card-title">Yeni Sipariş Oluştur</span>
+                </div>
+                <div id="sMusteriGroup" class="form-group">
+                  <label>Müşteri Seç</label>
+                  <select id="sMusteriId"></select>
+                </div>
+                <div class="form-group">
+                  <label>Hedef Teslim Tarihi</label>
+                  <input type="date" id="sTeslimTarihi" />
+                </div>
+                <button class="btn btn-accent" onclick="createSiparis()">+ Sipariş Fişi Oluştur</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <span id="siparisCardTitle" class="card-title">Siparişler ve Üretim Takibi</span>
+                  <input type="text" id="siparisSearch" placeholder="Müşteri veya ID ara..." style="width:200px;" oninput="renderSiparisTable()" />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th class="col-sip-musteri">Müşteri</th>
+                        <th>Sipariş / Teslim</th>
+                        <th>Kalem</th>
+                        <th class="col-sip-tutar">Toplam Tutar</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                      </tr>
+                    </thead>
+                    <tbody id="siparisBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="cardMusteriListesi" class="card">
+                <div class="card-header">
+                  <span class="card-title">Müşteri Listesi</span>
+                  <input type="text" id="musteriSearch" placeholder="Müşteri ara..." style="width:200px;" oninput="renderMusteriTable()" />
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Ad Soyad</th>
+                        <th>Telefon</th>
+                        <th>Tip</th>
+                        <th>Adres</th>
+                        <th>İşlem</th>
+                      </tr>
+                    </thead>
+                    <tbody id="musteriBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SIPARIS DETAY & OZEL OLCU / 3B ONIZLEME -->
+        <section id="view-siparis-detay" class="view-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Özel Ölçü &amp; Malzeme Seçimi</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Sipariş Seç</label>
+                  <select id="sdSiparisId" onchange="onSiparisSecChanged()"></select>
+                </div>
+                <div class="form-group">
+                  <label>Ürün Modeli</label>
+                  <select id="sdUrunId" onchange="onUrunChanged()"></select>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Malzeme / Doku</label>
+                  <select id="sdMalzemeId" onchange="onMalzemeChanged()"></select>
+                </div>
+                <div class="form-group">
+                  <label>Adet</label>
+                  <input type="number" id="sdAdet" value="1" min="1" onchange="draw3D()" />
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Renk Seçimi (<span id="sdRenkLabel">#D8B488</span>)</label>
+                  <div class="color-row">
+                    <button type="button" class="swatch-btn" data-color="#f1f5f9" title="Mat Beyaz" style="background:#f1f5f9;" onclick="setColor3D('#f1f5f9')"></button>
+                    <button type="button" class="swatch-btn" data-color="#e7dcc8" title="Krem / Ekru" style="background:#e7dcc8;" onclick="setColor3D('#e7dcc8')"></button>
+                    <button type="button" class="swatch-btn" data-color="#c8965d" title="Doğal Meşe" style="background:#c8965d;" onclick="setColor3D('#c8965d')"></button>
+                    <button type="button" class="swatch-btn" data-color="#8d5b3c" title="Koyu Ceviz" style="background:#8d5b3c;" onclick="setColor3D('#8d5b3c')"></button>
+                    <button type="button" class="swatch-btn" data-color="#475569" title="Antrasit" style="background:#475569;" onclick="setColor3D('#475569')"></button>
+                    <button type="button" class="swatch-btn" data-color="#5f7f6b" title="Adaçayı Yeşili" style="background:#5f7f6b;" onclick="setColor3D('#5f7f6b')"></button>
+                    <button type="button" class="swatch-btn" data-color="#2c4464" title="Gece Mavisi" style="background:#2c4464;" onclick="setColor3D('#2c4464')"></button>
+                    <input type="color" id="sdRenk" value="#d8b488" title="Özel Renk Seç" oninput="onColorPickerInput()" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Yüzey Deseni / Kaplama</label>
+                  <select id="sdDesen" onchange="draw3D()">
+                    <option value="duz">Düz / Mat Yüzey</option>
+                    <option value="damar-dikey">Ahşap Damarlı (Dikey)</option>
+                    <option value="damar-yatay">Ahşap Damarlı (Yatay)</option>
+                    <option value="citali">Çıtalı / Oluklu Desen</option>
+                    <option value="parlak">Parlak Lake</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label>En (cm) [Maks 400]</label>
+                  <input type="number" id="sdEn" value="180" min="10" max="500" oninput="onUrunOrOlcuChange()" />
+                </div>
+                <div class="form-group">
+                  <label>Boy (cm) [Maks 350]</label>
+                  <input type="number" id="sdBoy" value="220" min="10" max="500" oninput="onUrunOrOlcuChange()" />
+                </div>
+                <div class="form-group">
+                  <label>Derinlik (cm) [Maks 150]</label>
+                  <input type="number" id="sdDerinlik" value="60" min="1" max="250" oninput="onUrunOrOlcuChange()" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Özel Tasarım Notu</label>
+                <input type="text" id="sdNot" placeholder="Örn: Mat lake kapak, frenli menteşe..." />
+              </div>
+
+              <div id="priceBannerBox" class="price-banner">
+                <span>Hesaplanan Birim Fiyat Teklifi:</span>
+                <span id="spFiyatSonuc" style="font-size:16px;">₺0,00</span>
+              </div>
+
+              <div id="detayActionRow" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btnFiyatGuncelle" class="btn btn-outline" onclick="hesaplaFiyatSP()">Fiyatı Güncelle</button>
+                <button id="btnSipariseEkle" class="btn btn-primary" onclick="saveSiparisDetay()">+ Siparişe Ekle</button>
+              </div>
+              <div id="ustaDetayNot" style="display:none;font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px;">
+                Üretim görünümü: Seçili siparişin ölçülerini ve özel tasarım notunu 3B model üzerinde inceleyebilirsiniz.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">3B Sanal Showroom (Etkileşimli Model)</span>
+                <span id="olcuUyariBadge" class="badge badge-done">Kapasite Uygun</span>
+              </div>
+              <div class="preview-box">
+                <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setCameraView(0.55, 0.28)">İzometrik</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setCameraView(0, 0.05)">Ön Görünüm</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="setCameraView(1.28, 0.18)">Yan Görünüm</button>
+                  <button type="button" id="btnAutoSpin" class="btn btn-outline btn-sm" onclick="toggleAutoSpin()">360° Döndür</button>
+                </div>
+                <canvas id="canvas3d" width="480" height="270" style="max-width:100%;cursor:grab;touch-action:none;"></canvas>
+                <div id="previewCaption" style="font-size:11.5px;color:#475569;margin-top:4px;">
+                  Fareyle sürükleyip 360° döndürebilir, tekerlekle yakınlaştırabilirsiniz.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Sipariş Kalemleri</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Detay ID</th>
+                    <th>Sipariş</th>
+                    <th class="col-detay-musteri">Müşteri</th>
+                    <th>Ürün</th>
+                    <th>Malzeme</th>
+                    <th>En × Boy × Derinlik</th>
+                    <th>Adet</th>
+                    <th class="col-detay-fiyat">Birim Fiyat</th>
+                    <th class="col-detay-toplam">Toplam</th>
+                    <th class="col-detay-islem">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="siparisDetayBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. URUNLER, KATEGORILER & RECETELER -->
+        <section id="view-urun-kategori" class="view-section">
+          <div id="urunAdminForms" class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Yeni Ürün Modeli Ekle</span>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Kategori</label>
+                  <select id="uKategoriId"></select>
+                </div>
+                <div class="form-group">
+                  <label>Ürün Model Adı</label>
+                  <input type="text" id="uAdi" placeholder="Örn: Masif TV Ünitesi" />
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label>Taban Fiyat (₺)</label>
+                  <input type="number" id="uFiyat" value="5000" />
+                </div>
+                <div class="form-group">
+                  <label>Varsayılan En (cm)</label>
+                  <input type="number" id="uEn" value="160" />
+                </div>
+                <div class="form-group">
+                  <label>Varsayılan Boy (cm)</label>
+                  <input type="number" id="uBoy" value="200" />
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="createUrun()">Ürün Modeli Ekle</button>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Ürün Reçetesi Ekle</span>
+              </div>
+              <div class="form-grid-3">
+                <div class="form-group">
+                  <label>Ürün Modeli</label>
+                  <select id="rUrunId"></select>
+                </div>
+                <div class="form-group">
+                  <label>Malzeme</label>
+                  <select id="rMalzemeId"></select>
+                </div>
+                <div class="form-group">
+                  <label>Kullanılan Miktar</label>
+                  <input type="number" id="rMiktar" value="2.5" step="0.1" />
+                </div>
+              </div>
+              <button class="btn btn-accent" onclick="createRecete()">Reçeteye Ekle</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Ürünler &amp; Kategoriler</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Kategori</th>
+                      <th>Ürün Adı</th>
+                      <th class="col-urun-fiyat">Taban Fiyat</th>
+                      <th>Varsayılan Ölçü</th>
+                      <th class="col-urun-sil">Sil</th>
+                    </tr>
+                  </thead>
+                  <tbody id="urunlerBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Model Reçeteleri</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ürün</th>
+                      <th>Malzeme</th>
+                      <th>Miktar</th>
+                      <th class="col-recete-sil">Sil</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recetelerBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MALZEMELER & FIYAT GECMISI -->
+        <section id="view-malzeme-fiyat" class="view-section">
+          <div id="malzemeGrid" class="grid-crud">
+            <div id="cardMalzemeForm" class="card">
+              <div class="card-header">
+                <span id="malzFormTitle" class="card-title">Malzeme Ekle / Güncelle</span>
+                <button class="btn btn-outline btn-sm" onclick="resetMalzemeForm()">Temizle</button>
+              </div>
+              <input type="hidden" id="editMalzemeId" />
+              <div class="form-group">
+                <label>Malzeme Adı</label>
+                <input type="text" id="malzAdi" placeholder="Örn: 18mm Lake MDF" />
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Birim</label>
+                  <select id="malzBirim">
+                    <option value="m2">m2</option>
+                    <option value="adet">adet</option>
+                    <option value="litre">litre</option>
+                  </select>
+                </div>
+                <div id="malzFiyatGroup" class="form-group">
+                  <label>Birim Fiyat (₺)</label>
+                  <input type="number" id="malzFiyat" step="0.01" value="450" />
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Güncel Stok</label>
+                  <input type="number" id="malzStok" step="0.1" value="100" />
+                </div>
+                <div id="malzKritikGroup" class="form-group">
+                  <label>Kritik Stok Eşiği</label>
+                  <input type="number" id="malzKritik" step="0.1" value="25" />
+                </div>
+              </div>
+              <button id="btnSaveMalzeme" class="btn btn-primary" onclick="saveMalzeme()">Malzeme Kaydet</button>
+              <p id="malzemeHelperText" style="font-size:11px;color:#64748b;margin-top:8px;">
+                Not: Bir malzemenin birim fiyatını güncellediğinizde eski ve yeni fiyat otomatik olarak fiyat geçmişine kaydedilir.
+              </p>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">Malzeme Stokları</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Malzeme Adı</th>
+                        <th>Birim</th>
+                        <th class="col-malz-fiyat">Birim Fiyat</th>
+                        <th>Stok</th>
+                        <th>Kritik Eşik</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                      </tr>
+                    </thead>
+                    <tbody id="malzemelerBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="cardFiyatGecmisi" class="card">
+                <div class="card-header">
+                  <span class="card-title">Fiyat Değişiklik Geçmişi</span>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Log ID</th>
+                        <th>Malzeme</th>
+                        <th>Eski Fiyat</th>
+                        <th>Yeni Fiyat</th>
+                        <th>Değişiklik Tarihi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="fiyatGecmisiBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. KESIF RANDEVULARI -->
+        <section id="view-kesif" class="view-section">
+          <div id="kesifGrid" class="grid-crud">
+            <div id="cardKesifForm" class="card">
+              <div class="card-header">
+                <span id="kesifFormTitle" class="card-title">Keşif Randevusu Planla</span>
+              </div>
+              <div id="kMusteriGroup" class="form-group">
+                <label>Müşteri</label>
+                <select id="kMusteriId"></select>
+              </div>
+              <div class="form-group">
+                <label>Randevu Tarih ve Saat</label>
+                <input type="datetime-local" id="kTarih" />
+              </div>
+              <div class="form-group">
+                <label>Keşif Adresi</label>
+                <input type="text" id="kAdres" placeholder="Montaj / ölçü alınacak adres" />
+              </div>
+              <button class="btn btn-primary" onclick="createKesif()">Randevu Oluştur</button>
+              <p style="font-size:11px;color:#64748b;margin-top:8px;">
+                Not: Aynı tarih ve saate birden fazla aktif keşif randevusu planlanamaz.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Keşif Randevuları</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th class="col-kesif-musteri">Müşteri</th>
+                      <th class="col-kesif-tel">Telefon</th>
+                      <th>Tarih / Saat</th>
+                      <th>Adres</th>
+                      <th>Durum</th>
+                      <th>İşlem</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kesifBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. RAPORLAR & ANALIZ -->
+        <section id="view-raporlar" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <span class="card-title">Atölye Performans ve İş Raporları</span>
+                <div style="font-size:11.5px;color:#64748b;margin-top:2px;">
+                  Kategori bazlı ciro, aktif siparişler için hammadde ihtiyacı ve müşteri sipariş analizi
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline" onclick="loadIsRaporlari()">Raporları Yenile</button>
+                <button class="btn btn-primary" onclick="window.print()">Yazdır / PDF</button>
+              </div>
+            </div>
+
+            <div id="raporDurumOzet" class="report-pills"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Kategori Bazlı Satış ve Ciro Dağılımı</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kategori</th>
+                      <th>Sipariş</th>
+                      <th>Ürün Adedi</th>
+                      <th>Toplam Ciro</th>
+                      <th>Ciro Payı</th>
+                    </tr>
+                  </thead>
+                  <tbody id="raporCiroBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Aktif Siparişler İçin Eksik Hammadde İhtiyacı</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Malzeme</th>
+                      <th>Gereken</th>
+                      <th>Mevcut Stok</th>
+                      <th>Eksik Miktar</th>
+                      <th>Durum</th>
+                    </tr>
+                  </thead>
+                  <tbody id="raporEksikBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Öne Çıkan Müşteriler (Ortalama Üstü Sipariş Hacmi)</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Müşteri</th>
+                    <th>Telefon</th>
+                    <th>Müşteri Tipi</th>
+                    <th>Sipariş Sayısı</th>
+                    <th>Ortalama Sipariş Tutarı</th>
+                    <th>Toplam Harcama</th>
+                  </tr>
+                </thead>
+                <tbody id="raporSadakatBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js?v=7"></script>
+</body>
+</html>

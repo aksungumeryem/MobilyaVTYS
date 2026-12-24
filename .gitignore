@@ -1,0 +1,22 @@
+# Visual Studio & .NET build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Local settings & secrets
+appsettings.Development.json
+*.db
+*.ldf
+*.mdf

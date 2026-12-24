@@ -1,0 +1,37 @@
+{
+  "_aciklama": "11. Hafta Teslim Ciktisi: Musteri ozel tasarim notlari, 3B sahne ayarlari ve olcu revizyonlari icin ornek NoSQL (JSON) dokumani",
+  "siparisDetayId": 7,
+  "siparisId": 7,
+  "musteri": {
+    "musteriId": 6,
+    "adSoyad": "Anadolu Yapı A.Ş.",
+    "musteriTipi": "Kurumsal"
+  },
+  "urun": {
+    "urunId": 3,
+    "urunAdi": "Sürgülü Gardırop",
+    "kategori": "Dolap"
+  },
+  "olculerCm": {
+    "en": 260,
+    "boy": 250,
+    "derinlik": 65,
+    "duvarBosluguPayiMm": 15
+  },
+  "ucBoyutluSahne": {
+    "anaMateryal": "18mm MDF Plaka",
+    "renkHex": "#F3F4F6",
+    "yuzeyKaplama": "Mat Lake",
+    "aynaKonumu": "Sol Kanat",
+    "kameraAcisi": { "x": 35, "y": 25, "zoom": 1.15 }
+  },
+  "ozelTasarimNotlari": [
+    "Sağ tarafta 4 adet frenli pantolonluk çekmecesi istendi.",
+    "Üst modülde LED sensörlü aydınlatma kanalı açılacak.",
+    "Asansör ölçüsü dar olduğu için demonte teslim edilecek."
+  ],
+  "revizyonGecmisi": [
+    { "versiyon": 1, "tarih": "2026-12-17T10:15:00", "degisiklik": "İlk keşif ölçüleri girildi (250x250x60)." },
+    { "versiyon": 2, "tarih": "2026-12-18T14:40:00", "degisiklik": "Müşteri talebiyle en 260 cm, derinlik 65 cm olarak revize edildi." }
+  ]
+}
